@@ -1,0 +1,68 @@
+seed_resources:
+  organization:
+    units:
+      - uri: "org://unit/group_hq"
+        kind: "group"
+        name: "Kernuq Open-Source Maintainers"
+  harnesses:
+    - uri: "harness://packs/oss-triager"
+      owner_unit_uri: "org://unit/group_hq"
+      title: "Issue 复现与根因分诊转子"
+      mutable: true
+      provider_binding:
+        primary_uri: "provider://llm/builtin/local-rotor"
+      compute_binding:
+        compute_uri: "compute://builtin/local-host"
+        lifecycle: "session_scoped"
+      io_contract:
+        output_mode: "text_stream"
+      loop_spec:
+        level: "L2_STEERED"
+        max_steps: 8
+        max_tokens_budget: 32000
+    - uri: "harness://packs/oss-patch-reviewer"
+      owner_unit_uri: "org://unit/group_hq"
+      title: "补丁与架构决策笔记审查转子"
+      mutable: true
+      provider_binding:
+        primary_uri: "provider://llm/builtin/local-rotor"
+      compute_binding:
+        compute_uri: "compute://builtin/local-host"
+        lifecycle: "ephemeral"
+      io_contract:
+        output_mode: "text_stream"
+      loop_spec:
+        level: "L1_STEP"
+        max_steps: 6
+        max_tokens_budget: 24000
+  formations:
+    - uri: "org://formation/oss-issue-guardian"
+      owner_unit_uri: "org://unit/group_hq"
+      title: "开源仓库值班与 PR 守护编队"
+      mutable: true
+      entry_node_id: "triager"
+      nodes:
+        - id: "triager"
+          node_kind: "micro_agent"
+          carrier: "in_process"
+          lifecycle: "ephemeral"
+          harnesses:
+            - role: "execute"
+              uri: "harness://packs/oss-triager"
+          persona:
+            job_title: "值班分诊工程师"
+            mission: "过滤重复 Issue，提炼最小复现步骤并定位受影响包边界"
+        - id: "reviewer"
+          node_kind: "micro_agent"
+          carrier: "in_process"
+          lifecycle: "ephemeral"
+          harnesses:
+            - role: "execute"
+              uri: "harness://packs/oss-patch-reviewer"
+          persona:
+            job_title: "主干守门审查员"
+            mission: "核对回归单测与决策笔记完整性，准备维护者 KIEP 审批摘要"
+      edges:
+        - from: "triager"
+          to: "reviewer"
+          kind: "pipe"

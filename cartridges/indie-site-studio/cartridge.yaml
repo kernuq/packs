@@ -1,0 +1,7 @@
+id: "com.kernuq.packs.indie-site-studio"
+title: "一人独立站内容与多语种增长工作室"
+version: "1.0.0"
+author: "Kernuq Contributors"
+license: "Apache-2.0"
+description: "面向超级个体的独立站选题策划、多语言文案校对与发布前巡检自动化编队。"
+entry_formation_uri: "org://formation/indie-site-studio"

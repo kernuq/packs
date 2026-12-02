@@ -1,0 +1,7 @@
+id: "com.kernuq.packs.oss-issue-guardian"
+title: "GitHub 开源社区 Issue 分诊与回归守护组"
+version: "1.0.0"
+author: "Kernuq Contributors"
+license: "Apache-2.0"
+description: "自动接收 GitHub Issue/PR 事件，执行最小复现、定位模块、起草修复提案并通过 KIEP 审批卡交由维护者确认。"
+entry_formation_uri: "org://formation/oss-issue-guardian"

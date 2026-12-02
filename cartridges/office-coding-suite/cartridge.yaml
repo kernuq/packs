@@ -1,0 +1,7 @@
+id: "com.kernuq.packs.office-coding-suite"
+title: "Executive Office Suite & ACP Coding Team"
+version: "1.0.0"
+author: "Kernuq Contributors"
+license: "Apache-2.0"
+description: "Produces Word/Excel/PowerPoint/PDF business deliverables and coordinates full-stack coding tasks on Lifeline Grid or external ACP coding agents."
+entry_formation_uri: "org://formation/office-coding-suite"

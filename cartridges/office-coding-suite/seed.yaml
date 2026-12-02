@@ -1,0 +1,85 @@
+seed_resources:
+  organization:
+    units:
+      - uri: "org://unit/group_hq"
+        kind: "group"
+        name: "Kernuq Productivity HQ"
+  harnesses:
+    - uri: "harness://packs/office-producer"
+      owner_unit_uri: "org://unit/group_hq"
+      title: "Executive Office Document Producer"
+      mutable: true
+      provider_binding:
+        primary_uri: "provider://llm/kernuq/lifeline"
+      compute_binding:
+        compute_uri: "compute://builtin/local-host"
+        lifecycle: "session_scoped"
+      io_contract:
+        output_mode: "asset_ref_stream"
+      capabilities:
+        - tool_uri: "tool://builtin/office_generate"
+          concurrency_safe: false
+          idempotency_mode: "idempotent_key"
+        - tool_uri: "tool://builtin/fs_read"
+          concurrency_safe: true
+          idempotency_mode: "pure_read"
+      loop_spec:
+        level: "L2_STEERED"
+        max_steps: 10
+        max_tokens_budget: 32000
+    - uri: "harness://packs/coding-engineer"
+      owner_unit_uri: "org://unit/group_hq"
+      title: "Full-Stack Software Engineering Rotor"
+      mutable: true
+      provider_binding:
+        primary_uri: "provider://llm/kernuq/lifeline"
+      compute_binding:
+        compute_uri: "compute://builtin/local-host"
+        lifecycle: "session_scoped"
+      io_contract:
+        output_mode: "text_stream"
+      capabilities:
+        - tool_uri: "tool://builtin/fs_read"
+          concurrency_safe: true
+          idempotency_mode: "pure_read"
+        - tool_uri: "tool://builtin/fs_write"
+          concurrency_safe: false
+          idempotency_mode: "idempotent_key"
+        - tool_uri: "tool://builtin/bash"
+          concurrency_safe: false
+          idempotency_mode: "reconcile_on_crash"
+      loop_spec:
+        level: "L2_STEERED"
+        max_steps: 16
+        max_tokens_budget: 64000
+  formations:
+    - uri: "org://formation/office-coding-suite"
+      owner_unit_uri: "org://unit/group_hq"
+      title: "Executive Office & Software Delivery Formation"
+      mutable: true
+      entry_node_id: "office_lead"
+      nodes:
+        - id: "office_lead"
+          node_kind: "micro_agent"
+          carrier: "in_process"
+          lifecycle: "resident"
+          harnesses:
+            - role: "execute"
+              uri: "harness://packs/office-producer"
+          persona:
+            job_title: "Executive Analyst & Document Producer"
+            mission: "Synthesize structured .docx reports, .xlsx financial sheets, .pptx slide decks, and .pdf briefs"
+        - id: "software_engineer"
+          node_kind: "micro_agent"
+          carrier: "in_process"
+          lifecycle: "ephemeral"
+          harnesses:
+            - role: "execute"
+              uri: "harness://packs/coding-engineer"
+          persona:
+            job_title: "Principal Coding Agent"
+            mission: "Implement, test, and verify software artifacts or delegate via --codex-acp / agent-host"
+      edges:
+        - from: "office_lead"
+          to: "software_engineer"
+          kind: "pipe"

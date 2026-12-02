@@ -1,0 +1,68 @@
+seed_resources:
+  organization:
+    units:
+      - uri: "org://unit/group_hq"
+        kind: "group"
+        name: "Indie Studio HQ"
+  harnesses:
+    - uri: "harness://packs/indie-editor"
+      owner_unit_uri: "org://unit/group_hq"
+      title: "独立站主编与增长策划转子"
+      mutable: true
+      provider_binding:
+        primary_uri: "provider://llm/builtin/local-rotor"
+      compute_binding:
+        compute_uri: "compute://builtin/local-host"
+        lifecycle: "session_scoped"
+      io_contract:
+        output_mode: "text_stream"
+      loop_spec:
+        level: "L2_STEERED"
+        max_steps: 10
+        max_tokens_budget: 32000
+    - uri: "harness://packs/indie-localizer"
+      owner_unit_uri: "org://unit/group_hq"
+      title: "多语种本地化与 SEO 审计转子"
+      mutable: true
+      provider_binding:
+        primary_uri: "provider://llm/builtin/local-rotor"
+      compute_binding:
+        compute_uri: "compute://builtin/local-host"
+        lifecycle: "ephemeral"
+      io_contract:
+        output_mode: "text_stream"
+      loop_spec:
+        level: "L1_STEP"
+        max_steps: 6
+        max_tokens_budget: 24000
+  formations:
+    - uri: "org://formation/indie-site-studio"
+      owner_unit_uri: "org://unit/group_hq"
+      title: "一人独立站全栈内容增长编队"
+      mutable: true
+      entry_node_id: "editor"
+      nodes:
+        - id: "editor"
+          node_kind: "micro_agent"
+          carrier: "in_process"
+          lifecycle: "resident"
+          harnesses:
+            - role: "execute"
+              uri: "harness://packs/indie-editor"
+          persona:
+            job_title: "增长主编"
+            mission: "围绕产品核心价值规划高转化内容专题与着陆页叙事"
+        - id: "localizer"
+          node_kind: "micro_agent"
+          carrier: "in_process"
+          lifecycle: "ephemeral"
+          harnesses:
+            - role: "execute"
+              uri: "harness://packs/indie-localizer"
+          persona:
+            job_title: "多语种增长专员"
+            mission: "生成地道多语言版本并执行元数据与死链检查"
+      edges:
+        - from: "editor"
+          to: "localizer"
+          kind: "pipe"
