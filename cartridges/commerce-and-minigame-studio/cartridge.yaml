@@ -1,0 +1,7 @@
+id: "com.kernuq.packs.commerce-and-minigame-studio"
+title: "Conversational Commerce, Web Mini-Game & Media Consumption Studio"
+version: "1.0.0"
+author: "Kernuq Contributors"
+license: "Apache-2.0"
+description: "Reference res://offer ecosystem combining physical multi-SKU checkout, digital script fulfillment, Agent-built playable HTML5 Canvas mini-games with cloud saves/leaderboards, and serialized web novels with free-preview + paid chapter unlocking."
+entry_formation_uri: "org://formation/commerce-and-minigame-studio"

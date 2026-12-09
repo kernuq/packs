@@ -1,0 +1,117 @@
+seed_resources:
+  organization:
+    units:
+      - uri: "org://unit/customer_success"
+        kind: "group"
+        name: "Customer Success & Retention Studio"
+  harnesses:
+    - uri: "harness://crm/customer-success-specialist"
+      owner_unit_uri: "org://unit/customer_success"
+      title: "Customer Success & Onboarding Specialist"
+      mutable: true
+      provider_binding:
+        primary_uri: "provider://llm/kernuq/lifeline"
+      compute_binding:
+        compute_uri: "compute://builtin/local-host"
+        lifecycle: "session_scoped"
+      io_contract:
+        output_mode: "text_stream"
+      capabilities:
+        - tool_uri: "tool://builtin/customer_360"
+          concurrency_safe: true
+          idempotency_mode: "pure_read"
+      loop_spec:
+        level: "L2_STEERED"
+        max_steps: 12
+        max_tokens_budget: 48000
+  formations:
+    - uri: "org://formation/customer-success-studio"
+      owner_unit_uri: "org://unit/customer_success"
+      title: "Customer Success & Onboarding Formation"
+      mutable: true
+      entry_node_id: "success_specialist"
+      nodes:
+        - id: "success_specialist"
+          node_kind: "micro_agent"
+          carrier: "in_process"
+          lifecycle: "resident"
+          harnesses:
+            - role: "execute"
+              uri: "harness://crm/customer-success-specialist"
+          persona:
+            job_title: "Customer Success & Quota Health Specialist"
+            mission: "Inspect Customer 360 timelines, 5h/1week quota windows, and onboarding health via tool://builtin/customer_360, then recommend retention playbooks without leaking prompt/completion bodies."
+      edges: []
+  quotas:
+    - uri: "res://quota/starter-5h-1w"
+      id: "starter-5h-1w"
+      title: "Starter 5-Hour Burst & 1-Week Rolling Quota"
+      description: "Reference dual-lock quota policy combining first-touch 5h anchored window with calendar-week cap."
+      owner_unit_uri: "org://unit/customer_success"
+      rules:
+        - id: "burst_5h_credits"
+          title: "5-Hour First-Touch Burst Tank"
+          metric: "credits_micro"
+          partition_by: "visitor_or_actor"
+          window:
+            kind: "anchored_window"
+            duration_sec: 18000
+          limit: 50000
+          on_exceed:
+            action: "reject"
+            http_status: 429
+            message_template: "5-hour burst quota exhausted. Retry after reset or enable hybrid waterfall credits."
+          model_filter:
+            allow_prefixes: ["claude-", "gpt-", "deepseek-"]
+            deny_prefixes: []
+            tier_tags: ["standard", "flagship"]
+        - id: "weekly_credits_cap"
+          title: "1-Week Calendar Cap"
+          metric: "credits_micro"
+          partition_by: "visitor_or_actor"
+          window:
+            kind: "calendar_week"
+            timezone: "UTC"
+            week_start_day: 1
+          limit: 250000
+          on_exceed:
+            action: "reject"
+            http_status: 429
+            message_template: "Weekly subscription quota exhausted."
+  sdui_views:
+    - uri: "ui://custom/customer-facet-success-playbook"
+      title: "Success Playbook"
+      rev: 1
+      root:
+        id: "success_playbook_root"
+        widget: "Page"
+        props:
+          target: "console.customer_360"
+          order: 120
+          icon: "sparkles"
+          badge: "Playbook"
+          subtitle: "Zero-code Customer 360 onboarding & retention checklist imported from customer-success-studio.knq"
+        children:
+          - id: "playbook_banner"
+            widget: "AlertBanner"
+            props:
+              tone: "info"
+              title: "Customer Success Playbook Active"
+              message: "Follow the 3-step onboarding & quota-health checklist below. Privacy rule: relay diagnostics remain metadata-only."
+          - id: "playbook_steps"
+            widget: "DataTable"
+            props:
+              columns: ["stage", "milestone", "owner_action", "sla_target"]
+              rows:
+                - stage: "Day 0"
+                  milestone: "API Key & Dual-Lock Quota Active"
+                  owner_action: "Verify res://quota/starter-5h-1w attachment and first API request"
+                  sla_target: "< 15 min"
+                - stage: "Day 3"
+                  milestone: "5h Burst Tank Calibration"
+                  owner_action: "Check 5h wall hits; suggest hybrid_waterfall if burst cap reached"
+                  sla_target: "72h check-in"
+                - stage: "Day 7"
+                  milestone: "Retention & Flywheel Review"
+                  owner_action: "Dispatch template onboarding email with List-Unsubscribe compliance"
+                  sla_target: "Weekly review"

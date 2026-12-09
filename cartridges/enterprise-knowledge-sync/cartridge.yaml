@@ -1,0 +1,7 @@
+id: "com.kernuq.ops.enterprise-knowledge-sync"
+title: "Enterprise Knowledge Sync & Collaboration Bridge"
+version: "1.0.0"
+author: "Kernuq Contributors"
+license: "Apache-2.0"
+description: "Incrementally synchronizes Feishu/Lark, DingTalk, Notion, and Dropzone engineering/Office folders into structured knowledge, checks CalDAV schedules, and dispatches interactive approval cards."
+entry_formation_uri: "org://formation/enterprise-knowledge-sync"

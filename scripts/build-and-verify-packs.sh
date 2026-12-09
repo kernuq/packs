@@ -11,7 +11,9 @@ cd "$ROOT_DIR"
 KERNUQ_BIN="${KERNUQ_BIN:-}"
 TMP_BIN=""
 cleanup() {
-  [[ -n "$TMP_BIN" ]] && rm -f "$TMP_BIN"
+  if [[ -n "$TMP_BIN" ]]; then
+    rm -f "$TMP_BIN"
+  fi
 }
 trap cleanup EXIT
 

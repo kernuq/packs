@@ -1,0 +1,7 @@
+id: "com.kernuq.packs.customer-success-studio"
+title: "Customer Success Studio & Playbook Facet"
+version: "1.0.0"
+author: "Kernuq Contributors"
+license: "Apache-2.0"
+description: "Open-source Customer 360 success playbook SDUI facet (ui://custom/customer-facet-success-playbook), starter 5h/1week quota policy (res://quota/starter-5h-1w), and Customer Success MicroAgent harness."
+entry_formation_uri: "org://formation/customer-success-studio"

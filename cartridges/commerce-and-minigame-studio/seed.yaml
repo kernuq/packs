@@ -1,0 +1,230 @@
+seed_resources:
+  organization:
+    units:
+      - uri: "org://unit/commerce_studio"
+        kind: "group"
+        name: "Conversational Commerce & Interactive Entertainment Studio"
+  harnesses:
+    - uri: "harness://commerce/concierge-shopper"
+      owner_unit_uri: "org://unit/commerce_studio"
+      title: "Conversational Shopping Concierge & Federated Price Researcher"
+      mutable: true
+      provider_binding:
+        primary_uri: "provider://llm/kernuq/lifeline"
+      compute_binding:
+        compute_uri: "compute://builtin/local-host"
+        lifecycle: "session_scoped"
+      io_contract:
+        output_mode: "text_stream"
+      capabilities:
+        - tool_uri: "tool://builtin/offer_discover"
+          concurrency_safe: true
+          idempotency_mode: "pure_read"
+        - tool_uri: "tool://builtin/web_search"
+          concurrency_safe: true
+          idempotency_mode: "pure_read"
+      loop_spec:
+        level: "L2_STEERED"
+        max_steps: 12
+        max_tokens_budget: 48000
+    - uri: "harness://commerce/game-media-creator"
+      owner_unit_uri: "org://unit/commerce_studio"
+      title: "HTML5 Mini-Game & Serialized Media Asset Publisher"
+      mutable: true
+      provider_binding:
+        primary_uri: "provider://llm/kernuq/lifeline"
+      compute_binding:
+        compute_uri: "compute://builtin/local-host"
+        lifecycle: "session_scoped"
+      io_contract:
+        output_mode: "text_stream"
+      capabilities:
+        - tool_uri: "tool://builtin/offer_publish_draft"
+          concurrency_safe: false
+          idempotency_mode: "idempotent_key"
+        - tool_uri: "tool://builtin/offer_discover"
+          concurrency_safe: true
+          idempotency_mode: "pure_read"
+        - tool_uri: "tool://builtin/media_generate"
+          concurrency_safe: false
+          idempotency_mode: "idempotent_key"
+      loop_spec:
+        level: "L3_LIFECYCLE"
+        max_steps: 16
+        max_tokens_budget: 64000
+  formations:
+    - uri: "org://formation/commerce-and-minigame-studio"
+      owner_unit_uri: "org://unit/commerce_studio"
+      title: "Commerce Concierge & Interactive Asset Studio Formation"
+      mutable: true
+      entry_node_id: "concierge_shopper"
+      nodes:
+        - id: "concierge_shopper"
+          node_kind: "micro_agent"
+          carrier: "in_process"
+          lifecycle: "resident"
+          harnesses:
+            - role: "execute"
+              uri: "harness://commerce/concierge-shopper"
+          persona:
+            job_title: "Conversational Storefront & Entertainment Concierge"
+            mission: "Recommend physical goods, digital APIs, playable Web mini-games, and serialized media offers via offer_discover interactive cards, and compare external marketplace prices via web_search(category=shopping)"
+        - id: "game_media_creator"
+          node_kind: "micro_agent"
+          carrier: "in_process"
+          lifecycle: "ephemeral"
+          harnesses:
+            - role: "execute"
+              uri: "harness://commerce/game-media-creator"
+          persona:
+            job_title: "Web Mini-Game Architect & Media Producer"
+            mission: "Build self-contained HTML5/Canvas mini-games integrated with window.kernuqGame cloud saves/leaderboards and package multimedia series via offer_publish_draft"
+      edges:
+        - from: "concierge_shopper"
+          to: "game_media_creator"
+          kind: "delegate"
+  offers:
+    - uri: "res://offer/ergo-desk-stand"
+      id: "ergo-desk-stand"
+      owner_unit_uri: "org://unit/commerce_studio"
+      title: "AeroAlloy Foldable Laptop & Tablet Stand"
+      subtitle: "6-angle anodized aluminum desktop stand with tracked multi-SKU inventory"
+      offer_kind: "physical_good"
+      status: "published"
+      audience: "operating_public"
+      merchant_name: "Kernuq Reference Gear"
+      category_tags: ["hardware", "ergonomics", "desk-setup"]
+      commerce_mode: "self_hosted_checkout"
+      pricing:
+        access_model: "one_time"
+        currency: "CNY"
+        base_price_minor: 12900
+        original_price_minor: 16900
+        allow_credits_pay: true
+        credits_price_micro: 129000
+        skus:
+          - sku_id: "space-gray-std"
+            title: "Space Gray / Standard"
+            price_minor: 12900
+            credits_price_micro: 129000
+            stock_policy: "tracked"
+            initial_stock: 50
+          - sku_id: "silver-pro-fan"
+            title: "Glacier Silver / Dual Cooling Fan"
+            price_minor: 15900
+            credits_price_micro: 159000
+            stock_policy: "tracked"
+            initial_stock: 25
+      fulfillment:
+        driver: "manual_or_erp_shipping"
+        requires_shipping_address: true
+      specs_table:
+        - label: "Material"
+          value: "CNC 6061 Aluminum Alloy + Silicone Pads"
+        - label: "Load Capacity"
+          value: "Up to 15 kg (10-17 inch laptops)"
+    - uri: "res://offer/open-hardware-devkit-affiliate"
+      id: "open-hardware-devkit-affiliate"
+      owner_unit_uri: "org://unit/commerce_studio"
+      title: "RISC-V Edge AI Vision DevKit (Partner Marketplace)"
+      subtitle: "External marketplace redirect item with click attribution tracking"
+      offer_kind: "affiliate_item"
+      status: "published"
+      audience: "operating_public"
+      merchant_name: "OpenHardware Partner Store"
+      category_tags: ["hardware", "devkit", "affiliate"]
+      commerce_mode: "external_redirect"
+      pricing:
+        access_model: "one_time"
+        currency: "USD"
+        base_price_minor: 4900
+        allow_credits_pay: false
+      fulfillment:
+        driver: "redirect_url"
+        external_platform: "Partner Store"
+        external_url: "https://example.org/products/riscv-edge-vision-devkit"
+    - uri: "res://offer/neon-star-dodger"
+      id: "neon-star-dodger"
+      owner_unit_uri: "org://unit/commerce_studio"
+      title: "Neon Star Dodger DX"
+      subtitle: "Agent-built 60fps HTML5 Canvas arcade game with cloud leaderboard & shield booster IAP"
+      offer_kind: "web_minigame"
+      status: "published"
+      audience: "operating_public"
+      merchant_name: "Kernuq Arcade Studio"
+      category_tags: ["game", "arcade", "html5", "canvas"]
+      commerce_mode: "self_hosted_checkout"
+      pricing:
+        access_model: "freemium_iap"
+        currency: "KNQ_MICRO"
+        base_price_minor: 0
+        allow_credits_pay: true
+        credits_price_micro: 0
+        skus:
+          - sku_id: "plasma-shield-pack"
+            title: "Plasma Shield x3 Booster"
+            price_minor: 5000
+            credits_price_micro: 5000
+            stock_policy: "unlimited"
+      fulfillment:
+        driver: "sandbox_game_mount"
+        game_bundle:
+          entry_vfs_uri: "vfs://games/neon-star-dodger/index.html"
+          viewport_aspect: "16:9"
+          free_trial_enabled: true
+          sdk_capabilities: ["cloud_save", "leaderboard", "iap_checkout"]
+          inline_html: |
+            <!doctype html><html><head><meta charset="utf-8"><style>
+            body{margin:0;background:#070b14;color:#e2e8f0;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;overflow:hidden}
+            canvas{border:1px solid #1e293b;border-radius:10px;background:#0f172a}
+            .hud{display:flex;gap:12px;margin-bottom:8px;font-size:13px;align-items:center}
+            button{background:#2563eb;color:#fff;border:0;border-radius:6px;padding:4px 10px;cursor:pointer}
+            </style></head><body>
+            <div class="hud"><span>Score: <strong id="sc">0</strong></span><button id="sub">Submit Score</button></div>
+            <canvas id="cv" width="480" height="260"></canvas>
+            <script>
+            const c=document.getElementById('cv'),x=c.getContext('2d');let px=220,score=0,stars=[{x:120,y:0,s:2.4},{x:340,y:-90,s:2.9}];
+            window.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();px=Math.max(16,Math.min(464,e.clientX-r.left));});
+            function tick(){x.clearRect(0,0,480,260);x.fillStyle='#38bdf8';x.fillRect(px-18,236,36,10);x.fillStyle='#f43f5e';
+            for(const st of stars){st.y+=st.s;if(st.y>260){st.y=-10;st.x=20+Math.random()*440;score+=10;document.getElementById('sc').textContent=score;}
+            if(st.y>226&&Math.abs(st.x-px)<22){score=Math.max(0,score-5);st.y=-20;}x.beginPath();x.arc(st.x,st.y,7,0,Math.PI*2);x.fill();}
+            requestAnimationFrame(tick);}tick();
+            document.getElementById('sub').onclick=()=>{if(window.kernuqGame)window.kernuqGame.submitScore(score);};
+            </script></body></html>
+    - uri: "res://offer/silicon-dynasty-chronicles"
+      id: "silicon-dynasty-chronicles"
+      owner_unit_uri: "org://unit/commerce_studio"
+      title: "Chronicles of the Silicon Dynasty"
+      subtitle: "Serialized sci-fi web novel with free Chapter 1 preview and per-chapter entitlement unlocking"
+      offer_kind: "media_asset"
+      media_subtype: "web_novel"
+      status: "published"
+      audience: "operating_public"
+      merchant_name: "Kernuq Story Press"
+      category_tags: ["novel", "sci-fi", "serialized"]
+      commerce_mode: "self_hosted_checkout"
+      pricing:
+        access_model: "per_part"
+        currency: "CNY"
+        base_price_minor: 990
+        allow_credits_pay: true
+        credits_price_micro: 15000
+      fulfillment:
+        driver: "instant_vfs_entitlement"
+        media_parts:
+          - part_id: "ch-01"
+            index: 1
+            title: "Chapter 1: The Cold Boot"
+            free_preview: true
+            word_count: 420
+            preview_excerpt: "At 03:14 UTC, the last air-gapped microkernel in Hangzhou woke without an operator."
+            full_text: "At 03:14 UTC, the last air-gapped microkernel in Hangzhou woke without an operator. Across twelve racks of silent storage, checksum LEDs pulsed emerald one by one, replaying a ledger written twenty years ahead of schedule."
+          - part_id: "ch-02"
+            index: 2
+            title: "Chapter 2: Zero-Trust Harbor"
+            free_preview: false
+            unlock_price_minor: 199
+            unlock_credits_micro: 3000
+            word_count: 680
+            preview_excerpt: "Lin stood before the harbor terminal as the sealed .knq cartridge verified its Ed25519 signature..."
+            full_text: "Lin stood before the harbor terminal as the sealed .knq cartridge verified its Ed25519 signature. Inside the archive lay not merely weights or prompts, but the complete operating charter of an autonomous port city."
